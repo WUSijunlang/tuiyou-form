@@ -1,0 +1,1156 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同济大学共青团组织推优表填表助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    
+    <!-- 配置Tailwind自定义样式 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4B8BBE',
+                        secondary: '#8B1A1A',
+                        light: '#f0f8ff',
+                        accent: '#FFFACD',
+                    },
+                    fontFamily: {
+                        song: ['SimSun', 'serif'],
+                        hei: ['SimHei', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .form-input {
+                @apply border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition duration-200;
+            }
+            .form-label {
+                @apply block text-gray-700 font-medium mb-1;
+            }
+            .step-active {
+                @apply bg-primary text-white border-primary;
+            }
+            .step-inactive {
+                @apply bg-gray-200 text-gray-500 border-gray-300;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light font-song text-gray-800 min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        <!-- 标题部分 -->
+        <header class="text-center mb-8">
+            <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-hei font-bold text-secondary text-shadow">
+                同济大学共青团组织推优表
+            </h1>
+            <p class="text-gray-500 mt-2 text-sm md:text-base">
+                请认真填写以下信息，带 <span class="text-red-500">*</span> 为必填项
+            </p>
+        </header>
+        
+        <!-- 进度指示器 -->
+        <div class="mb-8">
+            <div class="flex flex-wrap justify-between items-center relative">
+                <!-- 连接线 -->
+                <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0"></div>
+                <div id="progress-bar" class="absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-10 transition-all duration-500" style="width: 0%"></div>
+                
+                <!-- 步骤指示器 -->
+                <div class="step-indicator relative z-20 flex flex-col items-center" data-step="1">
+                    <div class="w-10 h-10 rounded-full border-2 step-active flex items-center justify-center mb-2">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-medium">基本信息</span>
+                </div>
+                
+                <div class="step-indicator relative z-20 flex flex-col items-center" data-step="2">
+                    <div class="w-10 h-10 rounded-full border-2 step-inactive flex items-center justify-center mb-2">
+                        <i class="fa fa-graduation-cap"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-medium">学历信息</span>
+                </div>
+                
+                <div class="step-indicator relative z-20 flex flex-col items-center" data-step="3">
+                    <div class="w-10 h-10 rounded-full border-2 step-inactive flex items-center justify-center mb-2">
+                        <i class="fa fa-star"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-medium">综合表现</span>
+                </div>
+                
+                <div class="step-indicator relative z-20 flex flex-col items-center" data-step="4">
+                    <div class="w-10 h-10 rounded-full border-2 step-inactive flex items-center justify-center mb-2">
+                        <i class="fa fa-thumbs-up"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-medium">团支部推荐</span>
+                </div>
+                
+                <div class="step-indicator relative z-20 flex flex-col items-center" data-step="5">
+                    <div class="w-10 h-10 rounded-full border-2 step-inactive flex items-center justify-center mb-2">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-medium">分团委审批</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 表单容器 -->
+        <form id="tuijiu-form" class="bg-white rounded-lg shadow-lg p-5 md:p-8 mb-8">
+            <!-- 步骤1: 基本信息 -->
+            <div class="form-step active" data-step="1">
+                <h2 class="text-xl md:text-2xl font-hei font-bold mb-6 pb-2 border-b border-gray-200">基本信息</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="form-label">
+                            姓 名 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="name" name="name" class="form-input w-full" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            性 别 <span class="text-red-500">*</span>
+                        </label>
+                        <select id="gender" name="gender" class="form-input w-full" required="">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            学(工)号 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="student_id" name="student_id" class="form-input w-full" required="" pattern="\d{7,}" title="学(工)号必须是7位以上数字">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            民 族 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="ethnicity" name="ethnicity" class="form-input w-full" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            籍 贯 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="hometown" name="hometown" class="form-input w-full" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            入团年月 <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex">
+                            <input type="text" id="join_date" name="join_date" class="form-input w-full" placeholder="YYYY年MM月" required="">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            所在院系 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="department" name="department" class="form-input w-full" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            专 业
+                        </label>
+                        <input type="text" id="major" name="major" class="form-input w-full">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            联系电话 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" id="phone" name="phone" class="form-input w-full" required="" pattern="\d{11}" title="联系电话必须是11位数字">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 步骤2: 学历信息 -->
+            <div class="form-step hidden" data-step="2">
+                <h2 class="text-xl md:text-2xl font-hei font-bold mb-6 pb-2 border-b border-gray-200">学历信息</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="form-label">
+                            最高学历
+                        </label>
+                        <select id="edu_level" name="edu_level" class="form-input w-full">
+                            <option value="">请选择</option>
+                            <option value="高中">高中</option>
+                            <option value="专科">专科</option>
+                            <option value="本科">本科</option>
+                            <option value="硕士">硕士</option>
+                            <option value="博士">博士</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            职 称
+                        </label>
+                        <select id="title" name="title" class="form-input w-full">
+                            <option value="">请选择</option>
+                            <option value="无">无</option>
+                            <option value="助教">助教</option>
+                            <option value="讲师">讲师</option>
+                            <option value="副教授">副教授</option>
+                            <option value="教授">教授</option>
+                            <option value="研究员">研究员</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            党政职务(教工)
+                        </label>
+                        <select id="party_position" name="party_position" class="form-input w-full">
+                            <option value="">请选择</option>
+                            <option value="无">无</option>
+                            <option value="党支部书记">党支部书记</option>
+                            <option value="党支部委员">党支部委员</option>
+                            <option value="团委书记">团委书记</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-accent p-5 rounded-md">
+                    <h3 class="font-bold mb-3">说明：</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-sm">
+                        <li>此表适用于28周岁以下团员，推荐对象应具有1年以上团龄</li>
+                        <li>推优比例一般不超过团支部人数的20%，每次推荐有效期2年</li>
+                        <li>团支部委员会结合团员教育评议情况，研究提出初步推荐名单</li>
+                        <li>团员大会以无记名投票等方式，差额推选推优对象</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 步骤3: 综合表现 -->
+            <div class="form-step hidden" data-step="3">
+                <h2 class="text-xl md:text-2xl font-hei font-bold mb-6 pb-2 border-b border-gray-200">综合表现及奖惩情况</h2>
+                
+                <div class="bg-blue-50 p-4 rounded-md mb-6 text-sm text-blue-800">
+                    <p class="font-bold mb-2">填写说明：</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>请以第三人称撰写</li>
+                        <li>从思想、学习、工作等方面进行描述</li>
+                        <li>字数控制在100-500字以内</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <textarea id="performance" name="performance" rows="10" class="form-input w-full" required=""></textarea>
+                    <div class="flex justify-end mt-2 text-sm text-gray-500">
+                        <span id="word-count">字数: 0/500</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 步骤4: 团支部推荐 -->
+            <div class="form-step hidden" data-step="4">
+                <h2 class="text-xl md:text-2xl font-hei font-bold mb-6 pb-2 border-b border-gray-200">团支部推荐</h2>
+                
+                <h3 class="font-bold text-lg mb-4">团支部推优大会情况</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="form-label">
+                            会议日期 <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex space-x-2">
+                            <select id="meeting_year" name="meeting_year" class="form-input flex-1" required="">
+                                <!-- 动态填充年份 -->
+                            </select>
+                            <span class="flex items-center">年</span>
+                            <select id="meeting_month" name="meeting_month" class="form-input w-20" required="">
+                                <!-- 动态填充月份 -->
+                            </select>
+                            <span class="flex items-center">月</span>
+                            <select id="meeting_day" name="meeting_day" class="form-input w-20" required="">
+                                <!-- 动态填充日期 -->
+                            </select>
+                            <span class="flex items-center">日</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="form-label">
+                            应到团员人数 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="total_members" name="total_members" class="form-input w-full" min="1" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            实到团员人数 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="attended_members" name="attended_members" class="form-input w-full" min="1" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            赞成票 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="yes_votes" name="yes_votes" class="form-input w-full" min="0" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            反对票 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="no_votes" name="no_votes" class="form-input w-full" min="0" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            弃权票 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="abstain_votes" name="abstain_votes" class="form-input w-full" min="0" required="">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            团支部名称 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="branch_name" name="branch_name" class="form-input w-full" required="">
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="form-label">
+                        团支部书记签名 <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="secretary_sign" name="secretary_sign" class="form-input w-full" required="">
+                </div>
+                
+                <div>
+                    <label class="form-label">
+                        推荐意见 <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="recommendation" name="recommendation" rows="5" class="form-input w-full" required="">经团支部委员会考察，同意推荐该团员为入党积极分子。</textarea>
+                </div>
+            </div>
+            
+            <!-- 步骤5: 分团委审批 -->
+            <div class="form-step hidden" data-step="5">
+                <h2 class="text-xl md:text-2xl font-hei font-bold mb-6 pb-2 border-b border-gray-200">分团委审批</h2>
+                
+                <p class="text-gray-500 text-sm mb-6"><i class="fa fa-info-circle mr-1"></i> 此部分内容非必填项，可根据实际情况填写</p>
+                
+                <h3 class="font-bold text-lg mb-4">公示日期</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="form-label">
+                            开始日期
+                        </label>
+                        <div class="flex space-x-2">
+                            <select id="start_year" name="start_year" class="form-input flex-1">
+                                <!-- 动态填充年份 -->
+                            </select>
+                            <span class="flex items-center">年</span>
+                            <select id="start_month" name="start_month" class="form-input w-20">
+                                <!-- 动态填充月份 -->
+                            </select>
+                            <span class="flex items-center">月</span>
+                            <select id="start_day" name="start_day" class="form-input w-20">
+                                <!-- 动态填充日期 -->
+                            </select>
+                            <span class="flex items-center">日</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            结束日期
+                        </label>
+                        <div class="flex space-x-2">
+                            <select id="end_year" name="end_year" class="form-input flex-1">
+                                <!-- 动态填充年份 -->
+                            </select>
+                            <span class="flex items-center">年</span>
+                            <select id="end_month" name="end_month" class="form-input w-20">
+                                <!-- 动态填充月份 -->
+                            </select>
+                            <span class="flex items-center">月</span>
+                            <select id="end_day" name="end_day" class="form-input w-20">
+                                <!-- 动态填充日期 -->
+                            </select>
+                            <span class="flex items-center">日</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="form-label">
+                        审批意见
+                    </label>
+                    <textarea id="approval_opinion" name="approval_opinion" rows="5" class="form-input w-full">公示期内无异议。结合团支部推荐意见及考察情况，同意向党组织推荐该团员为入党积极分子。</textarea>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="form-label">
+                            分团委(团总支)书记签名
+                        </label>
+                        <input type="text" id="approval_sign" name="approval_sign" class="form-input w-full">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label">
+                            日期
+                        </label>
+                        <div class="flex space-x-2">
+                            <select id="approval_year" name="approval_year" class="form-input flex-1">
+                                <!-- 动态填充年份 -->
+                            </select>
+                            <span class="flex items-center">年</span>
+                            <select id="approval_month" name="approval_month" class="form-input w-20">
+                                <!-- 动态填充月份 -->
+                            </select>
+                            <span class="flex items-center">月</span>
+                            <select id="approval_day" name="approval_day" class="form-input w-20">
+                                <!-- 动态填充日期 -->
+                            </select>
+                            <span class="flex items-center">日</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between mt-10">
+                <button type="button" id="prev-btn" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition duration-200 hidden">
+                    <i class="fa fa-arrow-left mr-2"></i>上一步
+                </button>
+                
+                <div class="ml-auto">
+                    <button type="button" id="next-btn" class="px-6 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition duration-200">
+                        下一步<i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                    
+                    <button type="submit" id="submit-btn" class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200 hidden">
+                        <i class="fa fa-check mr-2"></i>提交并生成文档
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-sm py-4">
+            <p>同济大学共青团 © 2025</p>
+        </footer>
+    </div>
+    
+    <!-- 成功提示模态框 -->
+    <div id="success-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 transform transition-all">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa fa-check text-2xl text-green-500"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">提交成功</h3>
+                <p class="text-gray-600 mb-6">推优表已成功提交并生成Word文档！</p>
+                <button id="close-modal" class="px-6 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition duration-200">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 当前步骤
+        let currentStep = 1;
+        const totalSteps = 5;
+        
+        // DOM 元素
+        const form = document.getElementById('tuijiu-form');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const successModal = document.getElementById('success-modal');
+        const closeModal = document.getElementById('close-modal');
+        const performanceText = document.getElementById('performance');
+        const wordCount = document.getElementById('word-count');
+        
+        // 初始化日期选择器
+        function initDateSelectors() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // 生成年份选项
+            const yearSelects = [
+                'meeting_year', 'start_year', 'end_year', 'approval_year'
+            ];
+            
+            yearSelects.forEach(id => {
+                const select = document.getElementById(id);
+                for (let y = currentYear - 5; y <= currentYear + 5; y++) {
+                    const option = document.createElement('option');
+                    option.value = y;
+                    option.textContent = y;
+                    if (y === currentYear) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                }
+            });
+            
+            // 生成月份选项
+            const monthSelects = [
+                'meeting_month', 'start_month', 'end_month', 'approval_month'
+            ];
+            
+            monthSelects.forEach(id => {
+                const select = document.getElementById(id);
+                for (let m = 1; m <= 12; m++) {
+                    const option = document.createElement('option');
+                    option.value = m;
+                    option.textContent = m;
+                    if (m === now.getMonth() + 1) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                }
+            });
+            
+            // 生成日期选项
+            const daySelects = [
+                'meeting_day', 'start_day', 'end_day', 'approval_day'
+            ];
+            
+            daySelects.forEach(id => {
+                const select = document.getElementById(id);
+                for (let d = 1; d <= 31; d++) {
+                    const option = document.createElement('option');
+                    option.value = d;
+                    option.textContent = d;
+                    if (d === now.getDate()) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                }
+            });
+        }
+        
+        // 更新步骤显示
+        function updateStepDisplay() {
+            // 隐藏所有步骤
+            document.querySelectorAll('.form-step').forEach(step => {
+                step.classList.add('hidden');
+                step.classList.remove('active');
+            });
+            
+            // 显示当前步骤
+            const currentStepElement = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+            currentStepElement.classList.remove('hidden');
+            currentStepElement.classList.add('active');
+            
+            // 更新进度条
+            progressBar.style.width = `${((currentStep - 1) / (totalSteps - 1)) * 100}%`;
+            
+            // 更新步骤指示器
+            document.querySelectorAll('.step-indicator').forEach(indicator => {
+                const step = parseInt(indicator.dataset.step);
+                const circle = indicator.querySelector('div');
+                
+                if (step < currentStep) {
+                    circle.classList.remove('step-active', 'step-inactive');
+                    circle.classList.add('step-active');
+                } else if (step === currentStep) {
+                    circle.classList.remove('step-active', 'step-inactive');
+                    circle.classList.add('step-active');
+                } else {
+                    circle.classList.remove('step-active', 'step-inactive');
+                    circle.classList.add('step-inactive');
+                }
+            });
+            
+            // 更新按钮状态
+            if (currentStep === 1) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+            
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 验证当前步骤
+        function validateCurrentStep() {
+            if (currentStep === 1) {
+                // 验证基本信息
+                const name = document.getElementById('name').value.trim();
+                const gender = document.getElementById('gender').value;
+                const studentId = document.getElementById('student_id').value.trim();
+                const ethnicity = document.getElementById('ethnicity').value.trim();
+                const hometown = document.getElementById('hometown').value.trim();
+                const joinDate = document.getElementById('join_date').value.trim();
+                const department = document.getElementById('department').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                
+                if (!name) {
+                    alert('姓名不能为空！');
+                    return false;
+                }
+                
+                if (!gender) {
+                    alert('请选择性别！');
+                    return false;
+                }
+                
+                if (!studentId || !/^\d{7,}$/.test(studentId)) {
+                    alert('学(工)号必须是7位以上数字！');
+                    return false;
+                }
+                
+                if (!ethnicity) {
+                    alert('民族不能为空！');
+                    return false;
+                }
+                
+                if (!hometown) {
+                    alert('籍贯不能为空！');
+                    return false;
+                }
+                
+                if (!joinDate) {
+                    alert('入团年月不能为空！');
+                    return false;
+                }
+                
+                if (!department) {
+                    alert('所在院系不能为空！');
+                    return false;
+                }
+                
+                if (!phone || !/^\d{11}$/.test(phone)) {
+                    alert('联系电话必须是11位数字！');
+                    return false;
+                }
+            } else if (currentStep === 3) {
+                // 验证综合表现
+                const performance = performanceText.value.trim();
+                if (performance.length < 100) {
+                    alert('综合表现描述至少需要100字！');
+                    return false;
+                }
+                if (performance.length > 500) {
+                    alert('综合表现描述不能超过500字！');
+                    return false;
+                }
+            } else if (currentStep === 4) {
+                // 验证团支部推荐
+                const totalMembers = document.getElementById('total_members').value;
+                const attendedMembers = document.getElementById('attended_members').value;
+                const yesVotes = document.getElementById('yes_votes').value;
+                const noVotes = document.getElementById('no_votes').value;
+                const abstainVotes = document.getElementById('abstain_votes').value;
+                const branchName = document.getElementById('branch_name').value.trim();
+                const secretarySign = document.getElementById('secretary_sign').value.trim();
+                const recommendation = document.getElementById('recommendation').value.trim();
+                
+                if (!totalMembers || totalMembers < 1) {
+                    alert('请填写有效的应到团员人数！');
+                    return false;
+                }
+                
+                if (!attendedMembers || attendedMembers < 1) {
+                    alert('请填写有效的实到团员人数！');
+                    return false;
+                }
+                
+                if (parseInt(attendedMembers) > parseInt(totalMembers)) {
+                    alert('实到团员人数不能超过应到团员人数！');
+                    return false;
+                }
+                
+                if (!yesVotes || yesVotes < 0) {
+                    alert('请填写有效的赞成票数！');
+                    return false;
+                }
+                
+                if (!noVotes || noVotes < 0) {
+                    alert('请填写有效的反对票数！');
+                    return false;
+                }
+                
+                if (!abstainVotes || abstainVotes < 0) {
+                    alert('请填写有效的弃权票数！');
+                    return false;
+                }
+                
+                if (parseInt(yesVotes) + parseInt(noVotes) + parseInt(abstainVotes) !== parseInt(attendedMembers)) {
+                    alert('赞成票、反对票和弃权票之和应等于实到团员人数！');
+                    return false;
+                }
+                
+                if (!branchName) {
+                    alert('团支部名称不能为空！');
+                    return false;
+                }
+                
+                if (!secretarySign) {
+                    alert('团支部书记签名不能为空！');
+                    return false;
+                }
+                
+                if (!recommendation) {
+                    alert('推荐意见不能为空！');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        
+        // 更新字数统计
+        function updateWordCount() {
+            const text = performanceText.value.trim();
+            const count = text.length;
+            wordCount.textContent = `字数: ${count}/500`;
+            
+            if (count > 500) {
+                wordCount.classList.add('text-red-500');
+                wordCount.textContent += ' (超过限制!)';
+            } else {
+                wordCount.classList.remove('text-red-500');
+            }
+        }
+        
+        // 生成Word文档
+        function generateWordDocument() {
+            // 创建文档
+            const doc = new docx.Document({
+                styles: {
+                    paragraphStyles: [
+                        {
+                            id: "title",
+                            name: "Title",
+                            basedOn: "Normal",
+                            next: "Normal",
+                            quickFormat: true,
+                            runProperties: {
+                                font: {
+                                    name: "SimHei",
+                                    eastAsia: "黑体"
+                                },
+                                fontSize: 24,
+                                bold: true,
+                            },
+                            paragraphProperties: {
+                                alignment: docx.AlignmentType.CENTER,
+                                spacing: {
+                                    after: 200,
+                                }
+                            }
+                        },
+                        {
+                            id: "heading1",
+                            name: "Heading 1",
+                            basedOn: "Normal",
+                            next: "Normal",
+                            quickFormat: true,
+                            runProperties: {
+                                font: {
+                                    name: "SimHei",
+                                    eastAsia: "黑体"
+                                },
+                                fontSize: 16,
+                                bold: true,
+                            },
+                            paragraphProperties: {
+                                spacing: {
+                                    before: 120,
+                                    after: 60,
+                                }
+                            }
+                        },
+                        {
+                            id: "heading2",
+                            name: "Heading 2",
+                            basedOn: "Normal",
+                            next: "Normal",
+                            quickFormat: true,
+                            runProperties: {
+                                font: {
+                                    name: "SimHei",
+                                    eastAsia: "黑体"
+                                },
+                                fontSize: 14,
+                                bold: true,
+                            },
+                            paragraphProperties: {
+                                spacing: {
+                                    before: 80,
+                                    after: 40,
+                                }
+                            }
+                        },
+                        {
+                            id: "normal",
+                            name: "Normal",
+                            quickFormat: true,
+                            runProperties: {
+                                font: {
+                                    name: "SimSun",
+                                    eastAsia: "宋体"
+                                },
+                                fontSize: 12,
+                            },
+                            paragraphProperties: {
+                                spacing: {
+                                    line: 240, // 1.5倍行距
+                                }
+                            }
+                        }
+                    ]
+                }
+            });
+            
+            // 添加标题
+            doc.addParagraph(new docx.Paragraph({
+                text: "同济大学共青团组织推优表",
+                style: "title"
+            }));
+            
+            // 获取表单数据
+            const formData = {
+                name: document.getElementById('name').value.trim(),
+                gender: document.getElementById('gender').value,
+                studentId: document.getElementById('student_id').value.trim(),
+                ethnicity: document.getElementById('ethnicity').value.trim(),
+                hometown: document.getElementById('hometown').value.trim(),
+                joinDate: document.getElementById('join_date').value.trim(),
+                department: document.getElementById('department').value.trim(),
+                major: document.getElementById('major').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                eduLevel: document.getElementById('edu_level').value,
+                title: document.getElementById('title').value,
+                partyPosition: document.getElementById('party_position').value,
+                performance: document.getElementById('performance').value.trim(),
+                meetingDate: `${document.getElementById('meeting_year').value}年${document.getElementById('meeting_month').value}月${document.getElementById('meeting_day').value}日`,
+                totalMembers: document.getElementById('total_members').value,
+                attendedMembers: document.getElementById('attended_members').value,
+                yesVotes: document.getElementById('yes_votes').value,
+                noVotes: document.getElementById('no_votes').value,
+                abstainVotes: document.getElementById('abstain_votes').value,
+                branchName: document.getElementById('branch_name').value.trim(),
+                secretarySign: document.getElementById('secretary_sign').value.trim(),
+                recommendation: document.getElementById('recommendation').value.trim(),
+                approval: {
+                    startDate: document.getElementById('start_year').value ? `${document.getElementById('start_year').value}年${document.getElementById('start_month').value}月${document.getElementById('start_day').value}日` : '',
+                    endDate: document.getElementById('end_year').value ? `${document.getElementById('end_year').value}年${document.getElementById('end_month').value}月${document.getElementById('end_day').value}日` : '',
+                    opinion: document.getElementById('approval_opinion').value.trim(),
+                    sign: document.getElementById('approval_sign').value.trim(),
+                    date: document.getElementById('approval_year').value ? `${document.getElementById('approval_year').value}年${document.getElementById('approval_month').value}月${document.getElementById('approval_day').value}日` : ''
+                }
+            };
+            
+            // 基本信息
+            doc.addParagraph(new docx.Paragraph({
+                text: "一、基本信息",
+                style: "heading1"
+            }));
+            
+            // 创建表格
+            const basicTable1 = new docx.Table({
+                rows: [
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("姓名")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.name)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`性别：${formData.gender}`)] }),
+                        ]
+                    }),
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("学(工)号")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.studentId)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`民族：${formData.ethnicity}`)] }),
+                        ]
+                    }),
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("籍贯")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.hometown)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`入团年月：${formData.joinDate}`)] }),
+                        ]
+                    })
+                ],
+                width: {
+                    size: 100,
+                    type: docx.WidthType.PERCENTAGE,
+                }
+            });
+            
+            doc.addParagraph(new docx.Paragraph({
+                children: [basicTable1]
+            }));
+            
+            const basicTable2 = new docx.Table({
+                rows: [
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("所在院系")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.department)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`专业：${formData.major}`)] }),
+                        ]
+                    }),
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("联系电话")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.phone)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`最高学历：${formData.eduLevel}`)] }),
+                        ]
+                    })
+                ],
+                width: {
+                    size: 100,
+                    type: docx.WidthType.PERCENTAGE,
+                }
+            });
+            
+            doc.addParagraph(new docx.Paragraph({
+                children: [basicTable2]
+            }));
+            
+            // 学历信息
+            doc.addParagraph(new docx.Paragraph({
+                text: "二、学历信息",
+                style: "heading1"
+            }));
+            
+            doc.addParagraph(new docx.Paragraph({
+                text: `职称：${formData.title || '无'}   党政职务：${formData.partyPosition || '无'}`,
+                style: "normal"
+            }));
+            
+            // 综合表现
+            doc.addParagraph(new docx.Paragraph({
+                text: "三、综合表现及奖惩情况",
+                style: "heading1"
+            }));
+            
+            doc.addParagraph(new docx.Paragraph({
+                text: formData.performance,
+                style: "normal"
+            }));
+            
+            // 团支部推荐
+            doc.addParagraph(new docx.Paragraph({
+                text: "四、团支部推荐",
+                style: "heading1"
+            }));
+            
+            doc.addParagraph(new docx.Paragraph({
+                text: "1. 团支部推优大会情况",
+                style: "heading2"
+            }));
+            
+            const recommendationTable1 = new docx.Table({
+                rows: [
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("会议日期")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.meetingDate)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`应到团员人数：${formData.totalMembers}`)] }),
+                        ]
+                    }),
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph("实到团员人数")] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(formData.attendedMembers)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`赞成票：${formData.yesVotes}`)] }),
+                        ]
+                    })
+                ],
+                width: {
+                    size: 100,
+                    type: docx.WidthType.PERCENTAGE,
+                }
+            });
+            
+            doc.addParagraph(new docx.Paragraph({
+                children: [recommendationTable1]
+            }));
+            
+            const recommendationTable2 = new docx.Table({
+                rows: [
+                    new docx.TableRow({
+                        children: [
+                            new docx.TableCell({ children: [new docx.Paragraph(`反对票：${formData.noVotes}`)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`弃权票：${formData.abstainVotes}`)] }),
+                            new docx.TableCell({ children: [new docx.Paragraph(`团支部名称：${formData.branchName}`)] }),
+                        ]
+                    })
+                ],
+                width: {
+                    size: 100,
+                    type: docx.WidthType.PERCENTAGE,
+                }
+            });
+            
+            doc.addParagraph(new docx.Paragraph({
+                children: [recommendationTable2]
+            }));
+            
+            // 推荐意见
+            doc.addParagraph(new docx.Paragraph({
+                text: "2. 推荐意见",
+                style: "heading2"
+            }));
+            
+            doc.addParagraph(new docx.Paragraph({
+                text: formData.recommendation,
+                style: "normal"
+            }));
+            
+            // 团支部书记签名
+            doc.addParagraph(new docx.Paragraph({
+                text: `团支部书记签名：${formData.secretarySign}`,
+                style: "normal",
+                runProperties: {
+                    bold: true
+                }
+            }));
+            
+            // 分团委审批（如果有内容）
+            if (formData.approval.startDate || formData.approval.endDate || 
+                formData.approval.opinion || formData.approval.sign || formData.approval.date) {
+                
+                doc.addParagraph(new docx.Paragraph({
+                    text: "五、分团委审批",
+                    style: "heading1"
+                }));
+                
+                if (formData.approval.startDate && formData.approval.endDate) {
+                    doc.addParagraph(new docx.Paragraph({
+                        text: `公示日期：${formData.approval.startDate} 至 ${formData.approval.endDate}`,
+                        style: "normal",
+                        runProperties: {
+                            bold: true
+                        }
+                    }));
+                }
+                
+                if (formData.approval.opinion) {
+                    doc.addParagraph(new docx.Paragraph({
+                        text: "审批意见",
+                        style: "heading2"
+                    }));
+                    
+                    doc.addParagraph(new docx.Paragraph({
+                        text: formData.approval.opinion,
+                        style: "normal"
+                    }));
+                }
+                
+                if (formData.approval.sign) {
+                    doc.addParagraph(new docx.Paragraph({
+                        text: `分团委(团总支)书记签名：${formData.approval.sign}`,
+                        style: "normal",
+                        runProperties: {
+                            bold: true
+                        }
+                    }));
+                }
+                
+                if (formData.approval.date) {
+                    doc.addParagraph(new docx.Paragraph({
+                        text: `日期：${formData.approval.date}`,
+                        style: "normal",
+                        runProperties: {
+                            bold: true
+                        }
+                    }));
+                }
+            }
+            
+            // 生成文档并下载
+            docx.Packer.toBlob(doc).then(blob => {
+                const fileName = `推优表_${formData.name}_${formData.studentId}.docx`;
+                saveAs(blob, fileName);
+                
+                // 显示成功提示
+                successModal.classList.remove('hidden');
+            });
+        }
+        
+        // 事件监听器
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepDisplay();
+            }
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            if (validateCurrentStep() && currentStep < totalSteps) {
+                currentStep++;
+                updateStepDisplay();
+            }
+        });
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (validateCurrentStep()) {
+                generateWordDocument();
+            }
+        });
+        
+        closeModal.addEventListener('click', () => {
+            successModal.classList.add('hidden');
+        });
+        
+        // 点击模态框外部关闭
+        successModal.addEventListener('click', (e) => {
+            if (e.target === successModal) {
+                successModal.classList.add('hidden');
+            }
+        });
+        
+        // 字数统计
+        performanceText.addEventListener('input', updateWordCount);
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateSelectors();
+            updateStepDisplay();
+        });
+    </script>
+
+
+</body></html>
